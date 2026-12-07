@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK Climate Explorer — Primary 4A Humanities Ch.3 Revision</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for synthesized sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Friendly Google Fonts for Primary Students -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Typography & Theme */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef9c3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D Game Buttons */
+    .game-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    }
+    .game-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* Confetti particles */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      z-index: 100;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall 2.4s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Custom Scrollbar for Notes Modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 selection:bg-sky-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-white text-xl shadow-md">
+          🌤️
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">HK Climate Explorer</h1>
+          <p class="text-xs font-semibold text-slate-500">Primary 4A • Ch.3 Climate of Hong Kong</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Total Stars Pill -->
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-amber-700 font-bold text-sm">
+          <span>⭐</span>
+          <span id="total-stars-display">0 / 15</span>
+        </div>
+
+        <!-- Study Notes Modal Trigger -->
+        <button onclick="openNotesModal()" class="game-btn bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>📖</span>
+          <span class="hidden sm:inline">Revision Notes</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-700 w-9 h-9 rounded-full flex items-center justify-center text-base" title="Toggle Sound">
+          🔊
+        </button>
+
+        <!-- Home Button (shown inside games) -->
+        <button id="home-nav-btn" onclick="goHome()" class="hidden game-btn bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+          🏠 Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-container" class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Dynamic screens render here -->
+  </main>
+
+  <!-- Revision Notes Quick-Reference Modal -->
+  <div id="notes-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border-4 border-indigo-100 animate-pop overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-indigo-500 to-sky-500 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h2 class="text-xl font-bold">Ch.3 Climate of Hong Kong — Quick Notes</h2>
+        </div>
+        <button onclick="closeNotesModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-lg">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5 text-sm sm:text-base">
+        <!-- Part 1 -->
+        <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
+          <h3 class="font-bold text-sky-800 text-lg mb-2">Part 1: Four Seasons in Hong Kong</h3>
+          <ul class="space-y-1 text-slate-700">
+            <li>🌸 <strong>Spring:</strong> Weather is <span class="text-orange-600 font-bold">warm</span> and <span class="text-orange-600 font-bold">humid</span>.</li>
+            <li>☀️ <strong>Summer:</strong> Weather is <span class="text-orange-600 font-bold">hot</span>, with the <span class="text-orange-600 font-bold">most rainfall</span>.</li>
+            <li>🍂 <strong>Autumn:</strong> Weather is <span class="text-orange-600 font-bold">cool</span> and <span class="text-orange-600 font-bold">dry</span>, with <span class="text-orange-600 font-bold">little rainfall</span>.</li>
+            <li>❄️ <strong>Winter:</strong> Weather is <span class="text-orange-600 font-bold">cold</span> and <span class="text-orange-600 font-bold">dry</span>.</li>
+          </ul>
+        </div>
+        <!-- Part 2 -->
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+          <h3 class="font-bold text-emerald-800 text-lg mb-2">Part 2: Effects of Spring Weather</h3>
+          <p class="font-bold text-emerald-700 mt-1">Positive Effects:</p>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1 mb-2">
+            <li>Warm and wet: suitable for plants to grow (beautiful flowers).</li>
+            <li>Rainy and wet: rainwater enters soil & becomes nutrients for crops (ideal time for farmers to plant crops).</li>
+          </ul>
+          <p class="font-bold text-rose-700">Negative Effects:</p>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1 mb-2">
+            <li>Visibility decreases due to fog → affects traffic safety (cars, planes, boats).</li>
+            <li>Too wet for clothes to dry.</li>
+            <li>Mould growth on walls → affects hygiene and health.</li>
+            <li>Slippery ground → walk carefully, bring rain gear, clothes get wet easily.</li>
+          </ul>
+          <p class="text-slate-800 bg-white/80 p-2 rounded-xl border border-emerald-200">💡 <strong>Solution:</strong> Use a <strong class="text-emerald-700">dehumidifier</strong> to keep home dry and prevent mould on walls.</p>
+        </div>
+        <!-- Part 3 -->
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+          <h3 class="font-bold text-amber-800 text-lg mb-2">Part 3: Summer Warning Signals</h3>
+          <ul class="space-y-1.5 text-slate-700">
+            <li>🔥 <strong>Very Hot Weather:</strong> Very hot → Drink plenty of water → Avoid heat exhaustion / heatstroke.</li>
+            <li>🌧️ <strong>Red Rainstorm:</strong> Heavy rain generally over HK → Stay away from rivers/streams → Avoid being swept away by water.</li>
+            <li>🌀 <strong>Gale or Storm Signal No. 8 (Tropical Cyclone):</strong> Gale/storm force wind → Put tape on windows → Prevent windows breaking & hurting passers-by.</li>
+            <li>⛈️ <strong>Thunderstorm:</strong> Thunderstorms likely soon → Stop water sports immediately → Avoid being struck by lightning.</li>
+            <li>⛰️ <strong>Landslip Warning:</strong> High risk of landslips from heavy rain → Stay away from slopes/retaining walls → Avoid being hurt by collapsed soil.</li>
+          </ul>
+        </div>
+        <!-- Part 4 -->
+        <div class="bg-orange-50 rounded-2xl p-4 border border-orange-100">
+          <h3 class="font-bold text-orange-800 text-lg mb-2">Part 4: Outdoor Activities in Autumn</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1">
+            <li><strong>Why suitable?</strong> Cool and dry (comfortable); dry with less rain (less likely affected by bad weather).</li>
+            <li><strong>Suitable activities:</strong> Hiking, Flying kites, Cycling, Having barbeques, Camping.</li>
+            <li><strong>Sweeping tombs:</strong> Do not leave any fires unattended, because autumn is dry and can lead to <strong>hill fires</strong>.</li>
+          </ul>
+        </div>
+        <!-- Part 5 -->
+        <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
+          <h3 class="font-bold text-blue-800 text-lg mb-2">Part 5: Keeping Warm in Winter</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1">
+            <li><strong>Keep warm:</strong> Put on enough clothes, drink more warm water, use a hot water bottle (wrap with a towel to avoid burns).</li>
+            <li><strong>Heating safety:</strong> Don't plug electric heater into same socket with high energy-consuming appliances (prevents overload & fire); turn off when not in use; don't fold or roll up electric blankets (damages heating parts).</li>
+            <li><strong>Government & Organisations:</strong> Give out warm clothes, food and hot drinks; open temporary cold shelters.</li>
+            <li><strong>How we can help:</strong> Care for the health condition of the elderly; donate clothes to people in need.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+        <button onclick="closeNotesModal()" class="game-btn bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Toast Banner (Non-blocking, never uses alert()) -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm sm:text-base flex items-center gap-2 transition-all">
+    <span id="toast-icon"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * GLOBAL STATE & SOUND ENGINE (Tone.js)
+     *************************************************************************/
+    const state = {
+      currentScreen: 'home', // 'home' | 'game1' | 'game2' | 'game3' | 'game4' | 'game5'
+      soundEnabled: true,
+      progress: {
+        game1: { completed: false, stars: 0, bestScore: 0 },
+        game2: { completed: false, stars: 0, bestScore: 0 },
+        game3: { completed: false, stars: 0, bestScore: 0 },
+        game4: { completed: false, stars: 0, bestScore: 0 },
+        game5: { completed: false, stars: 0, bestScore: 0 },
+      }
+    };
+
+    // Safely load saved progress from localStorage if available
+    try {
+      const saved = localStorage.getItem('hk_climate_p4a_progress');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.keys(state.progress).forEach(k => {
+          if (parsed[k]) state.progress[k] = parsed[k];
+        });
+      }
+    } catch (e) { /* Ignore storage errors in sandboxed iframes */ }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('hk_climate_p4a_progress', JSON.stringify(state.progress));
+      } catch (e) { /* Ignore */ }
+      updateHeaderStars();
+    }
+
+    // Tone.js Sound Effects
+    let synth = null;
+    function initAudio() {
+      try {
+        if (!synth && typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.02, decay: 0.12, sustain: 0.1, release: 0.25 }
+          }).toDestination();
+          synth.volume.value = -8;
+        }
+        if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+      } catch (e) { /* Audio optional */ }
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['E3', 'Eb3'], '8n', now);
+        } else if (type === 'click') {
+          synth.triggerAttackRelease('G4', '32n', now);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease('C5', '8n', now);
+          synth.triggerAttackRelease('E5', '8n', now + 0.12);
+          synth.triggerAttackRelease('G5', '8n', now + 0.24);
+          synth.triggerAttackRelease(['C6', 'E6'], '4n', now + 0.36);
+        }
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) playSound('click');
+    }
+
+    function launchConfetti() {
+      const colors = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('toast-banner');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+      toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-white text-sm sm:text-base flex items-center gap-2 animate-pop ${isSuccess ? 'bg-emerald-500' : 'bg-rose-500'}`;
+      icon.textContent = isSuccess ? '✅' : '💡';
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function openNotesModal() {
+      playSound('click');
+      document.getElementById('notes-modal').classList.remove('hidden');
+    }
+    function closeNotesModal() {
+      playSound('click');
+      document.getElementById('notes-modal').classList.add('hidden');
+    }
+
+    function updateHeaderStars() {
+      const total = Object.values(state.progress).reduce((sum, g) => sum + g.stars, 0);
+      document.getElementById('total-stars-display').textContent = `${total} / 15`;
+    }
+
+    function goHome() {
+      playSound('click');
+      state.currentScreen = 'home';
+      document.getElementById('home-nav-btn').classList.add('hidden');
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startGame(gameKey) {
+      playSound('click');
+      state.currentScreen = gameKey;
+      document.getElementById('home-nav-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (gameKey === 'game1') initGame1();
+      if (gameKey === 'game2') initGame2();
+      if (gameKey === 'game3') initGame3();
+      if (gameKey === 'game4') initGame4();
+      if (gameKey === 'game5') initGame5();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /*************************************************************************
+     * CUSTOM INLINE SVG WARNING SIGNALS (Official HK Observatory Style)
+     *************************************************************************/
+    const SIGNAL_SVGS = {
+      veryHot: `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-md">
+          <rect width="120" height="120" rx="16" fill="#fff5f5" stroke="#fecaca" stroke-width="3"/>
+          <!-- Heat waves -->
+          <path d="M22 45 Q17 35 22 25 T22 12" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <path d="M36 38 Q31 28 36 18 T36 10" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <path d="M84 38 Q89 28 84 18 T84 10" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <path d="M98 45 Q103 35 98 25 T98 12" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <!-- Red upward arrow -->
+          <polygon points="60,16 104,64 82,64 90,108 60,94 30,108 38,64 16,64" fill="#dc2626"/>
+          <text x="60" y="64" text-anchor="middle" fill="#fde047" font-size="30" font-weight="900" font-family="sans-serif">熱</text>
+          <text x="60" y="86" text-anchor="middle" fill="#fde047" font-size="13" font-weight="900" font-family="sans-serif">VERY HOT</text>
+        </svg>`,
+      redRain: `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-md">
+          <rect width="120" height="120" rx="16" fill="#fff5f5" stroke="#fecaca" stroke-width="3"/>
+          <!-- Red Cloud -->
+          <path d="M28 56 C18 56 14 45 24 40 C26 28 40 24 50 30 C58 18 80 20 84 34 C96 34 104 44 96 54 C94 56 88 56 84 56 Z" fill="#dc2626"/>
+          <!-- Raindrops -->
+          <g fill="none" stroke="#dc2626" stroke-width="2.2">
+            <ellipse cx="34" cy="68" rx="2.5" ry="5" transform="rotate(15 34 68)"/>
+            <ellipse cx="47" cy="68" rx="2.5" ry="5" transform="rotate(15 47 68)"/>
+            <ellipse cx="60" cy="68" rx="2.5" ry="5" transform="rotate(15 60 68)"/>
+            <ellipse cx="73" cy="68" rx="2.5" ry="5" transform="rotate(15 73 68)"/>
+            <ellipse cx="86" cy="68" rx="2.5" ry="5" transform="rotate(15 86 68)"/>
+            <ellipse cx="30" cy="82" rx="2.5" ry="5" transform="rotate(15 30 82)"/>
+            <ellipse cx="43" cy="82" rx="2.5" ry="5" transform="rotate(15 43 82)"/>
+            <ellipse cx="56" cy="82" rx="2.5" ry="5" transform="rotate(15 56 82)"/>
+            <ellipse cx="69" cy="82" rx="2.5" ry="5" transform="rotate(15 69 82)"/>
+            <ellipse cx="82" cy="82" rx="2.5" ry="5" transform="rotate(15 82 82)"/>
+          </g>
+          <text x="60" y="108" text-anchor="middle" fill="#dc2626" font-size="18" font-weight="900" font-family="sans-serif">Red 紅</text>
+        </svg>`,
+      signal8: `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-md">
+          <rect width="120" height="120" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+          <!-- Two stacked upward black triangles (No.8 NE) -->
+          <polygon points="40,18 64,46 16,46" fill="#0f172a"/>
+          <polygon points="40,52 64,80 16,80" fill="#0f172a"/>
+          <!-- Big 8 -->
+          <text x="90" y="72" text-anchor="middle" fill="#0f172a" font-size="52" font-weight="900" font-family="sans-serif">8</text>
+          <text x="60" y="106" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900" font-family="sans-serif">NE 東北</text>
+        </svg>`,
+      thunderstorm: `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-md">
+          <rect width="120" height="120" rx="16" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+          <!-- Lightning bolts -->
+          <polygon points="36,12 18,62 34,58 22,106 46,48 31,52" fill="#0f172a"/>
+          <polygon points="50,24 38,54 49,51 42,76 58,44 48,47" fill="#0f172a"/>
+          <text x="84" y="64" text-anchor="middle" fill="#0f172a" font-size="24" font-weight="900" font-family="sans-serif">雷暴</text>
+          <text x="72" y="96" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900" font-family="sans-serif">Thunderstorm</text>
+        </svg>`,
+      landslip: `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-md">
+          <rect width="120" height="120" rx="16" fill="#fefce8" stroke="#fde047" stroke-width="3"/>
+          <!-- Brown slope -->
+          <polygon points="16,102 52,20 76,102" fill="#855b26"/>
+          <polygon points="52,20 76,102 88,102 68,68 58,28" fill="#6b471b"/>
+          <!-- Falling rocks -->
+          <circle cx="76" cy="48" r="8" fill="#785122"/>
+          <circle cx="92" cy="72" r="7" fill="#6b471b"/>
+          <circle cx="98" cy="92" r="10" fill="#785122"/>
+          <circle cx="67" cy="36" r="3" fill="#6b471b"/>
+          <circle cx="82" cy="64" r="3.5" fill="#785122"/>
+          <circle cx="84" cy="84" r="3" fill="#6b471b"/>
+        </svg>`
+    };
+
+    /*************************************************************************
+     * HOME SCREEN (GAME HUB)
+     *************************************************************************/
+    function renderHome() {
+      const container = document.getElementById('app-container');
+      const games = [
+        {
+          key: 'game1',
+          part: 'Part 1',
+          title: 'Four Seasons Sorter',
+          desc: 'Match the characteristics of Spring, Summer, Autumn & Winter in Hong Kong.',
+          icon: '🌸☀️🍂❄️',
+          gradient: 'from-sky-400 to-blue-500',
+          bg: 'bg-sky-50 border-sky-200'
+        },
+        {
+          key: 'game2',
+          part: 'Part 2',
+          title: 'Spring Weather Explorer',
+          desc: 'Sort positive & negative effects of spring weather and stop wall mould!',
+          icon: '🌧️🌷🌫️',
+          gradient: 'from-emerald-400 to-teal-500',
+          bg: 'bg-emerald-50 border-emerald-200'
+        },
+        {
+          key: 'game3',
+          part: 'Part 3',
+          title: 'Summer Storm Safety HQ',
+          desc: 'Master all 5 weather warning signals, their meanings, precautions & consequences.',
+          icon: '⛈️🌀🔥',
+          gradient: 'from-amber-400 to-rose-500',
+          bg: 'bg-amber-50 border-amber-200'
+        },
+        {
+          key: 'game4',
+          part: 'Part 4',
+          title: 'Autumn Outdoor Adventure',
+          desc: 'Discover why autumn is great for outdoors, pick activities & prevent hill fires!',
+          icon: '🪁⛺🔥',
+          gradient: 'from-orange-400 to-amber-500',
+          bg: 'bg-orange-50 border-orange-200'
+        },
+        {
+          key: 'game5',
+          part: 'Part 5',
+          title: 'Winter Warmth & Care',
+          desc: 'Stay warm safely, spot heating hazards, and help those in need in winter.',
+          icon: '🧣🔥🤝',
+          gradient: 'from-indigo-400 to-blue-600',
+          bg: 'bg-indigo-50 border-indigo-200'
+        }
+      ];
+
+      const totalStars = Object.values(state.progress).reduce((s, g) => s + g.stars, 0);
+
+      container.innerHTML = `
+        <div class="animate-pop space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-sky-100 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="space-y-3 text-center md:text-left">
+                <span class="inline-block bg-sky-100 text-sky-700 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                  Primary 4A Humanities • Unit 1 Ch.3
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-800">
+                  Climate of Hong Kong Revision!
+                </h2>
+                <p class="text-slate-600 max-w-xl text-sm sm:text-base">
+                  Play all <strong>5 mini-games</strong> to master your Revision Notes! Earn up to <strong>3 stars ⭐</strong> in each game to become a Hong Kong Weather Master.
+                </p>
+              </div>
+              <div class="flex flex-col items-center bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-3xl px-6 py-4 min-w-[180px] animate-float">
+                <div class="text-4xl mb-1">${totalStars === 15 ? '🏆' : '🌤️'}</div>
+                <div class="font-display font-bold text-amber-800 text-lg">${totalStars} / 15 Stars</div>
+                <div class="text-xs font-bold text-amber-600">${totalStars === 15 ? 'Weather Master!' : 'Keep exploring!'}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Games Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${games.map(g => {
+              const prog = state.progress[g.key];
+              const starsHtml = [1, 2, 3].map(n => `<span class="${n <= prog.stars ? 'text-amber-400' : 'text-slate-300'} text-xl">★</span>`).join('');
+              return `
+                <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-slate-100 hover:border-sky-300 transition-all flex flex-col justify-between group">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-3 py-1 rounded-full text-xs font-extrabold text-white bg-gradient-to-r ${g.gradient} shadow-sm">
+                        ${g.part}
+                      </span>
+                      <div class="flex items-center gap-0.5 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-100">
+                        ${starsHtml}
+                      </div>
+                    </div>
+                    <div class="text-3xl mb-2">${g.icon}</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-1.5 group-hover:text-sky-600 transition-colors">
+                      ${g.title}
+                    </h3>
+                    <p class="text-slate-600 text-sm mb-5 leading-relaxed">
+                      ${g.desc}
+                    </p>
+                  </div>
+                  <button onclick="startGame('${g.key}')" class="game-btn w-full py-3 rounded-2xl font-bold text-white bg-gradient-to-r ${g.gradient} text-base">
+                    ${prog.completed ? '🔄 Play Again' : '▶ Play ' + g.part}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * SHARED COMPLETION SCREEN GENERATOR
+     *************************************************************************/
+    function renderGameComplete(gameKey, title, correctCount, totalCount, nextGameKey, summaryTip) {
+      const ratio = totalCount > 0 ? correctCount / totalCount : 1;
+      let stars = 1;
+      if (ratio >= 0.9) stars = 3;
+      else if (ratio >= 0.65) stars = 2;
+
+      // Save best stars
+      state.progress[gameKey].completed = true;
+      state.progress[gameKey].stars = Math.max(state.progress[gameKey].stars, stars);
+      state.progress[gameKey].bestScore = Math.max(state.progress[gameKey].bestScore, Math.round(ratio * 100));
+      saveProgress();
+
+      playSound('win');
+      launchConfetti();
+
+      const container = document.getElementById('app-container');
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-200 text-center animate-pop space-y-5">
+          <div class="text-6xl">🎉</div>
+          <h2 class="text-3xl font-bold text-slate-800">${title} Complete!</h2>
+          <div class="flex justify-center gap-2 text-5xl">
+            ${[1, 2, 3].map(n => `<span class="${n <= stars ? 'text-amber-400 drop-shadow' : 'text-slate-200'}">★</span>`).join('')}
+          </div>
+          <p class="text-lg font-bold text-slate-700">
+            Accuracy: <span class="text-emerald-600">${correctCount} / ${totalCount}</span> (${Math.round(ratio * 100)}%)
+          </p>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-sm text-sky-900 text-left">
+            <p class="font-extrabold mb-1">📝 Key Revision Takeaway:</p>
+            <p>${summaryTip}</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="startGame('${gameKey}')" class="game-btn flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+              🔄 Replay
+            </button>
+            ${nextGameKey ? `
+              <button onclick="startGame('${nextGameKey}')" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold">
+                Next Game ➔
+              </button>
+            ` : `
+              <button onclick="goHome()" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold">
+                🏆 Back to Menu
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * GAME 1: NOTES PART 1 — FOUR SEASONS IN HONG KONG
+     *************************************************************************/
+    let g1 = {};
+    function initGame1() {
+      const cards = shuffleArray([
+        { text: 'Weather is warm and humid.', icon: '💧', answer: 'spring', hint: 'Spring in HK is warm and humid (water droplets on walls!).' },
+        { text: 'Weather is hot, with the most rainfall.', icon: '⛈️', answer: 'summer', hint: 'Summer is the hottest and wettest season in Hong Kong.' },
+        { text: 'Weather is cool and dry, with little rainfall.', icon: '🍁', answer: 'autumn', hint: 'Autumn is cool, dry, and has little rainfall.' },
+        { text: 'Weather is cold and dry.', icon: '🧣', answer: 'winter', hint: 'Winter in Hong Kong is cold and dry.' },
+        { text: 'People see water droplets on walls and tiles because it is humid.', icon: '🧱', answer: 'spring', hint: 'Humid spring air causes condensation on walls.' },
+        { text: 'People go swimming at the beach in the hot weather.', icon: '🏖️', answer: 'summer', hint: 'Summer is hot, great for the beach (when there are no storms!).' },
+        { text: 'Comfortable cool and dry weather for enjoying autumn leaves.', icon: '🥾', answer: 'autumn', hint: 'Autumn is cool and dry—comfortable for hiking!' },
+        { text: 'People wear thick coats and scarves when cold spells arrive.', icon: '🧥', answer: 'winter', hint: 'Cold spells arrive from southern China in winter.' }
+      ]);
+
+      g1 = {
+        phase: 'sort', // 'sort' | 'bonus'
+        cards,
+        idx: 0,
+        firstTryCorrect: 0,
+        totalTasks: cards.length + 1, // +1 bonus question from PPT
+        triedCurrentWrong: false,
+        locked: false
+      };
+      renderGame1();
+    }
+
+    function renderGame1() {
+      const container = document.getElementById('app-container');
+      const progressPct = Math.round(((g1.phase === 'sort' ? g1.idx : g1.cards.length) / g1.totalTasks) * 100);
+
+      if (g1.phase === 'sort') {
+        const card = g1.cards[g1.idx];
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Game 1 • Notes Part 1</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Four Seasons Sorter</h2>
+              </div>
+              <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">
+                Card ${g1.idx + 1} / ${g1.cards.length}
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-sky-100">
+              <div class="h-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-300" style="width:${progressPct}%"></div>
+            </div>
+
+            <!-- Active Weather Card -->
+            <div id="g1-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-sky-200 text-center space-y-3">
+              <div class="text-5xl">${card.icon}</div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Which season does this describe?</p>
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-800 leading-snug">"${card.text}"</h3>
+            </div>
+
+            <!-- 4 Season Buckets -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <button onclick="checkGame1Sort('spring')" class="game-btn bg-gradient-to-b from-pink-400 to-rose-500 text-white rounded-2xl p-4 flex flex-col items-center gap-1.5">
+                <span class="text-3xl">🌸</span>
+                <span class="font-display font-bold text-lg">Spring</span>
+              </button>
+              <button onclick="checkGame1Sort('summer')" class="game-btn bg-gradient-to-b from-amber-400 to-orange-500 text-white rounded-2xl p-4 flex flex-col items-center gap-1.5">
+                <span class="text-3xl">☀️</span>
+                <span class="font-display font-bold text-lg">Summer</span>
+              </button>
+              <button onclick="checkGame1Sort('autumn')" class="game-btn bg-gradient-to-b from-orange-500 to-amber-700 text-white rounded-2xl p-4 flex flex-col items-center gap-1.5">
+                <span class="text-3xl">🍂</span>
+                <span class="font-display font-bold text-lg">Autumn</span>
+              </button>
+              <button onclick="checkGame1Sort('winter')" class="game-btn bg-gradient-to-b from-sky-400 to-blue-600 text-white rounded-2xl p-4 flex flex-col items-center gap-1.5">
+                <span class="text-3xl">❄️</span>
+                <span class="font-display font-bold text-lg">Winter</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Bonus Question from PPT Reference
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Game 1 • Bonus Geography Check</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Why does HK have this climate?</h2>
+              </div>
+              <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold text-sm">Final Step</span>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-sky-200 space-y-5">
+              <div class="text-center text-5xl">🗺️</div>
+              <h3 class="text-xl font-bold text-slate-800 text-center">
+                Hong Kong is located at the __________ tip of China, so it is affected by the climate of southern China.
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="checkGame1Bonus(true, this)" class="game-btn p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 font-bold text-slate-800">
+                  A. South-eastern
+                </button>
+                <button onclick="checkGame1Bonus(false, this)" class="game-btn p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 font-bold text-slate-800">
+                  B. North-western
+                </button>
+                <button onclick="checkGame1Bonus(false, this)" class="game-btn p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 font-bold text-slate-800">
+                  C. North-eastern
+                </button>
+                <button onclick="checkGame1Bonus(false, this)" class="game-btn p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 font-bold text-slate-800">
+                  D. Central
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function checkGame1Sort(season) {
+      if (g1.locked) return;
+      const card = g1.cards[g1.idx];
+      if (season === card.answer) {
+        g1.locked = true;
+        playSound('correct');
+        if (!g1.triedCurrentWrong) g1.firstTryCorrect++;
+        showToast('Awesome! That matches ' + season.toUpperCase() + '!', true);
+        setTimeout(() => {
+          g1.idx++;
+          g1.triedCurrentWrong = false;
+          g1.locked = false;
+          if (g1.idx >= g1.cards.length) {
+            g1.phase = 'bonus';
+          }
+          renderGame1();
+        }, 650);
+      } else {
+        playSound('wrong');
+        g1.triedCurrentWrong = true;
+        const cardEl = document.getElementById('g1-card');
+        cardEl.classList.remove('animate-shake');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('animate-shake');
+        showToast('Try again! Hint: ' + card.hint, false);
+      }
+    }
+
+    function checkGame1Bonus(isCorrect, btn) {
+      if (g1.locked) return;
+      if (isCorrect) {
+        g1.locked = true;
+        playSound('correct');
+        if (!g1.triedCurrentWrong) g1.firstTryCorrect++;
+        btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        showToast('Spot on! HK is at the south-eastern tip of China.', true);
+        setTimeout(() => {
+          renderGameComplete(
+            'game1',
+            'Game 1: Four Seasons',
+            g1.firstTryCorrect,
+            g1.totalTasks,
+            'game2',
+            'Spring is warm & humid; Summer is hot with the most rainfall; Autumn is cool & dry with little rainfall; Winter is cold & dry.'
+          );
+        }, 850);
+      } else {
+        playSound('wrong');
+        g1.triedCurrentWrong = true;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Look at the map of China—Hong Kong is in the south-east!', false);
+      }
+    }
+
+    /*************************************************************************
+     * GAME 2: NOTES PART 2 — EFFECTS OF SPRING WEATHER
+     *************************************************************************/
+    let g2 = {};
+    function initGame2() {
+      const scenarios = shuffleArray([
+        {
+          icon: '🌺',
+          text: 'It is warm and wet in spring. It is suitable for plants to grow, so people can see beautiful flowers.',
+          type: 'positive',
+          keyword: 'Suitable for plants to grow!'
+        },
+        {
+          icon: '🌾',
+          text: 'Rainwater enters the soil and becomes nutrients for crops to grow. Ideal time for farmers to plant crops.',
+          type: 'positive',
+          keyword: 'Ideal time for farmers to plant crops!'
+        },
+        {
+          icon: '🌫️',
+          text: 'Visibility decreases due to fog. It is difficult to drive vehicles, fly planes and sail boats, affecting traffic safety.',
+          type: 'negative',
+          keyword: 'Fog decreases visibility & affects traffic safety.'
+        },
+        {
+          icon: '👕',
+          text: 'The weather is too wet for clothes to dry.',
+          type: 'negative',
+          keyword: 'Too wet for clothes to dry.'
+        },
+        {
+          icon: '🦠',
+          text: 'Wet weather leads to mould growth on walls. This affects hygiene and health.',
+          type: 'negative',
+          keyword: 'Mould on walls affects hygiene and health.'
+        },
+        {
+          icon: '☂️',
+          text: 'The ground is often slippery because of rainy weather. We must walk carefully and bring rain gear.',
+          type: 'negative',
+          keyword: 'Slippery ground & clothes get wet easily.'
+        }
+      ]);
+
+      g2 = {
+        phase: 'sort', // 'sort' | 'solution'
+        scenarios,
+        idx: 0,
+        firstTryCorrect: 0,
+        totalTasks: scenarios.length + 1,
+        triedWrong: false,
+        locked: false
+      };
+      renderGame2();
+    }
+
+    function renderGame2() {
+      const container = document.getElementById('app-container');
+      const pct = Math.round(((g2.phase === 'sort' ? g2.idx : g2.scenarios.length) / g2.totalTasks) * 100);
+
+      if (g2.phase === 'sort') {
+        const item = g2.scenarios[g2.idx];
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Game 2 • Notes Part 2</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Spring Effects Classifier</h2>
+              </div>
+              <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">
+                ${g2.idx + 1} / ${g2.scenarios.length}
+              </span>
+            </div>
+
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-emerald-100">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+
+            <div id="g2-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-emerald-200 text-center space-y-4">
+              <div class="text-5xl">${item.icon}</div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Is this a Positive or Negative effect of spring weather?</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">${item.text}</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="checkGame2Sort('positive')" class="game-btn bg-gradient-to-r from-emerald-400 to-green-500 text-white rounded-2xl p-5 flex items-center justify-center gap-3 text-xl font-display font-bold">
+                <span class="text-3xl">👍</span> Positive Effect
+              </button>
+              <button onclick="checkGame2Sort('negative')" class="game-btn bg-gradient-to-r from-rose-400 to-red-500 text-white rounded-2xl p-5 flex items-center justify-center gap-3 text-xl font-display font-bold">
+                <span class="text-3xl">👎</span> Negative Effect
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Solution Boss Question: Dehumidifier
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Game 2 • Final Challenge</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Deal With Wet Spring Weather!</h2>
+              </div>
+              <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold text-sm">Problem Solver</span>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-emerald-200 space-y-5">
+              <div class="text-center text-5xl">🏠💧</div>
+              <h3 class="text-xl font-bold text-slate-800 text-center">
+                Oh no! The spring air is very humid and mould might grow on the walls. How can we keep our home dry and prevent mould?
+              </h3>
+              <div class="grid grid-cols-1 gap-3">
+                <button onclick="checkGame2Solution(true, this)" class="game-btn p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 font-bold text-slate-800 text-left flex items-center gap-3">
+                  <span class="text-2xl">💨</span> Use a <strong>dehumidifier</strong> to keep the home dry and prevent mould.
+                </button>
+                <button onclick="checkGame2Solution(false, this)" class="game-btn p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 font-bold text-slate-800 text-left flex items-center gap-3">
+                  <span class="text-2xl">🚿</span> Spray more water onto the walls every morning.
+                </button>
+                <button onclick="checkGame2Solution(false, this)" class="game-btn p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 font-bold text-slate-800 text-left flex items-center gap-3">
+                  <span class="text-2xl">🪟</span> Open all windows wide when it is foggy and raining heavily.
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function checkGame2Sort(choice) {
+      if (g2.locked) return;
+      const item = g2.scenarios[g2.idx];
+      if (choice === item.type) {
+        g2.locked = true;
+        playSound('correct');
+        if (!g2.triedWrong) g2.firstTryCorrect++;
+        showToast('Correct! ' + item.keyword, true);
+        setTimeout(() => {
+          g2.idx++;
+          g2.triedWrong = false;
+          g2.locked = false;
+          if (g2.idx >= g2.scenarios.length) g2.phase = 'solution';
+          renderGame2();
+        }, 700);
+      } else {
+        playSound('wrong');
+        g2.triedWrong = true;
+        const el = document.getElementById('g2-card');
+        el.classList.remove('animate-shake');
+        void el.offsetWidth;
+        el.classList.add('animate-shake');
+        showToast('Think carefully: does this help people/nature, or cause trouble?', false);
+      }
+    }
+
+    function checkGame2Solution(isCorrect, btn) {
+      if (g2.locked) return;
+      if (isCorrect) {
+        g2.locked = true;
+        playSound('correct');
+        if (!g2.triedWrong) g2.firstTryCorrect++;
+        btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        showToast('Great job! A dehumidifier removes moisture from the air.', true);
+        setTimeout(() => {
+          renderGameComplete(
+            'game2',
+            'Game 2: Spring Weather',
+            g2.firstTryCorrect,
+            g2.totalTasks,
+            'game3',
+            'Spring helps plants and crops grow, but fog reduces visibility, clothes dry slowly, ground gets slippery, and walls grow mould. Use a dehumidifier to keep home dry!'
+          );
+        }, 850);
+      } else {
+        playSound('wrong');
+        g2.triedWrong = true;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Oops! That would make the home even wetter. Try again!', false);
+      }
+    }
+
+    /*************************************************************************
+     * GAME 3: NOTES PART 3 — WARNING SIGNALS, PRECAUTIONS & CONSEQUENCES
+     *************************************************************************/
+    const SIGNALS_DATA = [
+      {
+        id: 'veryHot',
+        name: 'Very Hot Weather Warning',
+        svg: SIGNAL_SVGS.veryHot,
+        meaning: 'The weather is very hot.',
+        precaution: 'Drink plenty of water.',
+        consequence: 'Might suffer from heat exhaustion or even heatstroke.'
+      },
+      {
+        id: 'redRain',
+        name: 'Red Rainstorm Warning Signal',
+        svg: SIGNAL_SVGS.redRain,
+        meaning: 'Heavy rain has fallen generally over Hong Kong, and is likely to continue.',
+        precaution: 'Stay away from river or stream.',
+        consequence: 'Might be swept away by water.'
+      },
+      {
+        id: 'signal8',
+        name: 'Gale or Storm Signal No. 8 (Tropical Cyclone)',
+        svg: SIGNAL_SVGS.signal8,
+        meaning: 'Gale or storm force wind is blowing generally over Hong Kong, and is likely to continue.',
+        precaution: 'Put tape on the windows.',
+        consequence: 'Windows might break and hurt people passing by.'
+      },
+      {
+        id: 'thunderstorm',
+        name: 'Thunderstorm Warning',
+        svg: SIGNAL_SVGS.thunderstorm,
+        meaning: 'Thunderstorms are likely to affect Hong Kong very soon.',
+        precaution: 'Stop the water sports activities immediately.',
+        consequence: 'Might be struck by lightning.'
+      },
+      {
+        id: 'landslip',
+        name: 'Landslip Warning',
+        svg: SIGNAL_SVGS.landslip,
+        meaning: 'There is a high risk of landslips because of continuous heavy rainfall.',
+        precaution: 'Stay away from slopes or retaining walls.',
+        consequence: 'Might be hurt by the collapsed soil.'
+      }
+    ];
+
+    let g3 = {};
+    function initGame3() {
+      g3 = {
+        signals: shuffleArray(SIGNALS_DATA),
+        sigIdx: 0,
+        step: 0, // 0 = Meaning, 1 = Precaution, 2 = Consequence
+        firstTryCorrect: 0,
+        totalSteps: SIGNALS_DATA.length * 3,
+        triedWrong: false,
+        locked: false,
+        currentOptions: []
+      };
+      prepareGame3Options();
+      renderGame3();
+    }
+
+    function prepareGame3Options() {
+      const current = g3.signals[g3.sigIdx];
+      const field = g3.step === 0 ? 'meaning' : g3.step === 1 ? 'precaution' : 'consequence';
+      const distractors = shuffleArray(SIGNALS_DATA.filter(s => s.id !== current.id))
+        .slice(0, 3)
+        .map(s => ({ text: s[field], correct: false }));
+      g3.currentOptions = shuffleArray([
+        { text: current[field], correct: true },
+        ...distractors
+      ]);
+    }
+
+    function renderGame3() {
+      const container = document.getElementById('app-container');
+      const sig = g3.signals[g3.sigIdx];
+      const completedSteps = g3.sigIdx * 3 + g3.step;
+      const pct = Math.round((completedSteps / g3.totalSteps) * 100);
+
+      const stepMeta = [
+        { badge: 'Step 1 of 3: Meaning', prompt: 'What does this warning signal mean?', color: 'sky' },
+        { badge: 'Step 2 of 3: Precaution', prompt: 'What precaution should we take?', color: 'emerald' },
+        { badge: 'Step 3 of 3: Consequence', prompt: 'What might happen if we do NOT take this precaution?', color: 'rose' }
+      ][g3.step];
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Game 3 • Notes Part 3</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Summer Storm Safety HQ</h2>
+            </div>
+            <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">
+              Signal ${g3.sigIdx + 1} / ${g3.signals.length}
+            </span>
+          </div>
+
+          <!-- Overall Progress -->
+          <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-amber-100">
+            <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <!-- Signal Dispatch Card -->
+          <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-4 border-amber-200 space-y-5">
+            <!-- Signal Header -->
+            <div class="flex flex-col sm:flex-row items-center gap-5 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+              <div class="shrink-0">${sig.svg}</div>
+              <div class="text-center sm:text-left space-y-2 flex-1">
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-800">${sig.name}</h3>
+                <!-- 3-Step Pills -->
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-full ${g3.step > 0 ? 'bg-emerald-100 text-emerald-700' : g3.step === 0 ? 'bg-sky-500 text-white' : 'bg-slate-200 text-slate-500'}">
+                    ${g3.step > 0 ? '✓' : '1.'} Meaning
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full ${g3.step > 1 ? 'bg-emerald-100 text-emerald-700' : g3.step === 1 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}">
+                    ${g3.step > 1 ? '✓' : '2.'} Precaution
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full ${g3.step === 2 ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-500'}">
+                    3. Consequence
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Prompt -->
+            <div class="text-center">
+              <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-${stepMeta.color}-100 text-${stepMeta.color}-700">
+                ${stepMeta.badge}
+              </span>
+              <h4 class="text-lg sm:text-xl font-bold text-slate-800">${stepMeta.prompt}</h4>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 gap-3">
+              ${g3.currentOptions.map((opt, idx) => `
+                <button onclick="checkGame3(${idx}, this)" class="game-btn w-full text-left p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-300 font-bold text-slate-700 text-sm sm:text-base flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-extrabold">
+                    ${String.fromCharCode(65 + idx)}
+                  </span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkGame3(optIdx, btn) {
+      if (g3.locked) return;
+      const chosen = g3.currentOptions[optIdx];
+      if (chosen.correct) {
+        g3.locked = true;
+        playSound('correct');
+        if (!g3.triedWrong) g3.firstTryCorrect++;
+        btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        showToast('Correct! Moving to next step...', true);
+        setTimeout(() => {
+          g3.step++;
+          g3.triedWrong = false;
+          g3.locked = false;
+          if (g3.step > 2) {
+            g3.step = 0;
+            g3.sigIdx++;
+          }
+          if (g3.sigIdx >= g3.signals.length) {
+            renderGameComplete(
+              'game3',
+              'Game 3: Summer Storm Safety HQ',
+              g3.firstTryCorrect,
+              g3.totalSteps,
+              'game4',
+              'Always follow precautions for Very Hot Weather, Red Rainstorm, Signal No.8, Thunderstorm, and Landslip Warnings to stay safe!'
+            );
+          } else {
+            prepareGame3Options();
+            renderGame3();
+          }
+        }, 650);
+      } else {
+        playSound('wrong');
+        g3.triedWrong = true;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Not quite! Check the warning signal carefully and try again.', false);
+      }
+    }
+
+    /*************************************************************************
+     * GAME 4: NOTES PART 4 — AUTUMN OUTDOOR ACTIVITIES & HILL FIRE SAFETY
+     *************************************************************************/
+    let g4 = {};
+    function initGame4() {
+      g4 = {
+        round: 1, // 1 = Why autumn is suitable (pick 2), 2 = Pick 5 activities, 3 = Sweeping tombs fire safety
+        firstTryCorrect: 0,
+        totalPoints: 8, // 2 reasons + 5 activities + 1 fire safety
+        selectedReasons: [],
+        selectedActivities: [],
+        wrongTries: 0,
+        locked: false,
+        reasons: shuffleArray([
+          { id: 'r1', text: 'The weather is cool and dry, which is comfortable.', correct: true },
+          { id: 'r2', text: 'It is dry and has less rain, so activities are less likely to be affected by bad weather.', correct: true },
+          { id: 'r3', text: 'It has the most rainfall and thunderstorms.', correct: false },
+          { id: 'r4', text: 'It is very foggy and humid, making visibility low.', correct: false }
+        ]),
+        activities: shuffleArray([
+          { id: 'a1', label: 'Hiking', icon: '🥾', correct: true },
+          { id: 'a2', label: 'Flying kites', icon: '🪁', correct: true },
+          { id: 'a3', label: 'Cycling', icon: '🚴', correct: true },
+          { id: 'a4', label: 'Having barbeques', icon: '🍢', correct: true },
+          { id: 'a5', label: 'Camping', icon: '⛺', correct: true },
+          { id: 'a6', label: 'Building a snowman', icon: '⛄', correct: false },
+          { id: 'a7', label: 'Swimming in a storm', icon: '⛈️', correct: false },
+          { id: 'a8', label: 'Using a dehumidifier indoors', icon: '💧', correct: false }
+        ])
+      };
+      renderGame4();
+    }
+
+    function renderGame4() {
+      const container = document.getElementById('app-container');
+      const pct = g4.round === 1 ? 15 : g4.round === 2 ? 55 : 88;
+
+      if (g4.round === 1) {
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Game 4 • Notes Part 4</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Autumn Outdoor Adventure</h2>
+              </div>
+              <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">Round 1 / 3</span>
+            </div>
+
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-orange-100">
+              <div class="h-full bg-gradient-to-r from-orange-400 to-amber-500" style="width:${pct}%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-orange-200 space-y-5">
+              <div class="text-center">
+                <div class="text-5xl mb-2">🍂🌤️</div>
+                <h3 class="text-xl font-bold text-slate-800">Why is autumn suitable for outdoor activities?</h3>
+                <p class="text-sm text-orange-600 font-bold mt-1">Tap BOTH correct reasons (${g4.selectedReasons.length} / 2 found)</p>
+              </div>
+              <div class="grid grid-cols-1 gap-3">
+                ${g4.reasons.map(r => {
+                  const found = g4.selectedReasons.includes(r.id);
+                  return `
+                    <button onclick="checkGame4Reason('${r.id}', this)" ${found ? 'disabled' : ''} class="game-btn p-4 rounded-2xl text-left font-bold border-2 transition-all ${found ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-orange-50 hover:bg-orange-100 border-orange-200 text-slate-800'}">
+                      ${found ? '✅ ' : ''}${r.text}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (g4.round === 2) {
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Game 4 • Notes Part 4</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Pick 5 Autumn Activities!</h2>
+              </div>
+              <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">Round 2 / 3</span>
+            </div>
+
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-orange-100">
+              <div class="h-full bg-gradient-to-r from-orange-400 to-amber-500" style="width:${pct}%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-4 border-orange-200 space-y-4">
+              <div class="text-center">
+                <p class="text-lg font-bold text-slate-800">Tap all <strong>5 outdoor activities</strong> suitable for autumn!</p>
+                <p class="text-sm font-bold text-orange-600">Found: ${g4.selectedActivities.length} / 5</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${g4.activities.map(a => {
+                  const found = g4.selectedActivities.includes(a.id);
+                  return `
+                    <button onclick="checkGame4Activity('${a.id}', this)" ${found ? 'disabled' : ''} class="game-btn p-4 rounded-2xl border-2 flex flex-col items-center justify-center gap-2 text-center font-bold text-sm ${found ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-slate-800'}">
+                      <span class="text-3xl">${a.icon}</span>
+                      <span>${a.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Round 3: Sweeping Tombs & Hill Fires
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Game 4 • Final Safety Check</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Chung Yeung Fire Safety</h2>
+              </div>
+              <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full font-bold text-sm">Round 3 / 3</span>
+            </div>
+
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-orange-100">
+              <div class="h-full bg-gradient-to-r from-orange-400 to-rose-500" style="width:${pct}%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-rose-200 space-y-5">
+              <div class="text-center text-5xl">⛰️🔥</div>
+              <h3 class="text-xl font-bold text-slate-800 text-center">
+                What do we need to pay attention to when we sweep the tombs in autumn, and why?
+              </h3>
+              <div class="grid grid-cols-1 gap-3">
+                <button onclick="checkGame4Fire(true, this)" class="game-btn p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 font-bold text-slate-800 text-left">
+                  A. We should <strong>not leave any fires unattended</strong>, because the weather is <strong>dry in autumn</strong> and it can lead to <strong>hill fires</strong>.
+                </button>
+                <button onclick="checkGame4Fire(false, this)" class="game-btn p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 font-bold text-slate-800 text-left">
+                  B. We should leave joss paper burning when we leave, because autumn rain will put it out.
+                </button>
+                <button onclick="checkGame4Fire(false, this)" class="game-btn p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 font-bold text-slate-800 text-left">
+                  C. We should put tape on windows to stop hill fires.
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function checkGame4Reason(id, btn) {
+      if (g4.locked) return;
+      const item = g4.reasons.find(r => r.id === id);
+      if (item.correct) {
+        playSound('correct');
+        g4.selectedReasons.push(id);
+        g4.firstTryCorrect++;
+        showToast('Great reason!', true);
+        if (g4.selectedReasons.length === 2) {
+          g4.locked = true;
+          setTimeout(() => {
+            g4.round = 2;
+            g4.locked = false;
+            renderGame4();
+          }, 700);
+        } else {
+          renderGame4();
+        }
+      } else {
+        playSound('wrong');
+        g4.wrongTries++;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('That describes a different season! Autumn is cool and dry.', false);
+      }
+    }
+
+    function checkGame4Activity(id, btn) {
+      if (g4.locked) return;
+      const item = g4.activities.find(a => a.id === id);
+      if (item.correct) {
+        playSound('correct');
+        g4.selectedActivities.push(id);
+        g4.firstTryCorrect++;
+        showToast(item.label + ' is great for autumn!', true);
+        if (g4.selectedActivities.length === 5) {
+          g4.locked = true;
+          setTimeout(() => {
+            g4.round = 3;
+            g4.locked = false;
+            renderGame4();
+          }, 750);
+        } else {
+          renderGame4();
+        }
+      } else {
+        playSound('wrong');
+        g4.wrongTries++;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Not a suitable autumn outdoor activity! Try another one.', false);
+      }
+    }
+
+    function checkGame4Fire(isCorrect, btn) {
+      if (g4.locked) return;
+      if (isCorrect) {
+        g4.locked = true;
+        playSound('correct');
+        g4.firstTryCorrect++;
+        btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        showToast('Spot on! Never leave fires unattended in dry autumn!', true);
+        const adjustedScore = Math.max(1, g4.totalPoints - Math.min(g4.wrongTries, 5));
+        setTimeout(() => {
+          renderGameComplete(
+            'game4',
+            'Game 4: Autumn Adventure',
+            adjustedScore,
+            g4.totalPoints,
+            'game5',
+            'Autumn is cool and dry with less rain—ideal for hiking, flying kites, cycling, barbeques, and camping. Never leave fires unattended when sweeping tombs to prevent hill fires!'
+          );
+        }, 850);
+      } else {
+        playSound('wrong');
+        g4.wrongTries++;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Be careful! Dry weather in autumn causes hill fires easily.', false);
+      }
+    }
+
+    /*************************************************************************
+     * GAME 5: NOTES PART 5 — KEEPING WARM, HEATING SAFETY & HELPING OTHERS
+     *************************************************************************/
+    let g5 = {};
+    function initGame5() {
+      const questions = [
+        // Mission 1: Keeping warm + Hot water bag tip
+        {
+          section: 'Mission 1: Keeping Warm',
+          icon: '🧣',
+          prompt: 'Which of the following are good ways to keep warm in winter?',
+          options: [
+            { text: 'Put on enough clothes, drink more warm water, and use a hot water bottle.', correct: true },
+            { text: 'Eat lots of ice cream and wear a thin T-shirt.', correct: false },
+            { text: 'Turn on the air-conditioner to the coldest setting.', correct: false }
+          ],
+          feedback: 'Yes! Clothes, warm water, and a hot water bottle help keep us warm.'
+        },
+        {
+          section: 'Mission 1: Hot Water Bag Tip',
+          icon: '🫧',
+          prompt: 'When we use a hot water bag / bottle, what should we do to avoid burns?',
+          options: [
+            { text: 'Wrap it with a towel to avoid burns.', correct: true },
+            { text: 'Press it directly on bare skin while boiling hot.', correct: false },
+            { text: 'Put it inside the refrigerator first.', correct: false }
+          ],
+          feedback: 'Correct! Always wrap a hot water bag with a towel to avoid burns.'
+        },
+        // Mission 2: Heating Device Safety (3 rules)
+        {
+          section: 'Mission 2: Heating Safety (1/3)',
+          icon: '🔌🔥',
+          prompt: 'Why should we NOT plug an electric heater into the same socket with other high energy-consuming appliances?',
+          options: [
+            { text: 'To prevent overload and fire.', correct: true },
+            { text: 'Because the room will get too cold.', correct: false },
+            { text: 'Because it will make the TV louder.', correct: false }
+          ],
+          feedback: 'Right! Sharing a socket/power strip can cause an overload and fire.'
+        },
+        {
+          section: 'Mission 2: Heating Safety (2/3)',
+          icon: '⏻',
+          prompt: 'What should we do with the electric heater when it is NOT in use?',
+          options: [
+            { text: 'Turn off the electric heater.', correct: true },
+            { text: 'Leave it running all day and night.', correct: false },
+            { text: 'Cover it with wet towels while it is still on.', correct: false }
+          ],
+          feedback: 'Safe choice! Always turn off the electric heater when not in use.'
+        },
+        {
+          section: 'Mission 2: Heating Safety (3/3)',
+          icon: '🛏️',
+          prompt: 'How should we take care of an electric blanket?',
+          options: [
+            { text: 'Do not fold or roll it up, to avoid damaging the heating parts inside.', correct: true },
+            { text: 'Roll it up tightly while it is plugged in.', correct: false },
+            { text: 'Fold it into a tiny square and sit on it.', correct: false }
+          ],
+          feedback: 'Spot on! Folding or rolling damages the heating parts inside.'
+        },
+        // Mission 3: Helping Those in Need (Gov/Orgs vs Us)
+        {
+          section: 'Mission 3: Community Care (1/2)',
+          icon: '🏛️',
+          prompt: 'How do the government and different organisations help people in need when winter gets very cold?',
+          options: [
+            { text: 'Give out warm clothes, food & hot drinks, and open temporary cold shelters.', correct: true },
+            { text: 'Close all community centres during winter.', correct: false },
+            { text: 'Only give out umbrellas and fans.', correct: false }
+          ],
+          feedback: 'Wonderful! They provide warm clothes, food, hot drinks, and temporary cold shelters.'
+        },
+        {
+          section: 'Mission 3: Community Care (2/2)',
+          icon: '🤝❤️',
+          prompt: 'How can WE help those in need in winter?',
+          options: [
+            { text: 'Care for the health condition of the elderly and donate clothes to people in need.', correct: true },
+            { text: 'Ignore our grandparents when the weather turns cold.', correct: false },
+            { text: 'Throw away clean warm jackets we have outgrown.', correct: false }
+          ],
+          feedback: 'Kind heart! Care for the elderly and donate clothes to people in need.'
+        }
+      ];
+
+      // Shuffle options inside each question
+      questions.forEach(q => { q.options = shuffleArray(q.options); });
+
+      g5 = {
+        questions,
+        idx: 0,
+        firstTryCorrect: 0,
+        triedWrong: false,
+        locked: false
+      };
+      renderGame5();
+    }
+
+    function renderGame5() {
+      const container = document.getElementById('app-container');
+      const q = g5.questions[g5.idx];
+      const pct = Math.round((g5.idx / g5.questions.length) * 100);
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Game 5 • Notes Part 5</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Winter Warmth & Safety</h2>
+            </div>
+            <span class="bg-white px-3 py-1.5 rounded-full font-bold text-sm shadow-sm border border-slate-200">
+              ${g5.idx + 1} / ${g5.questions.length}
+            </span>
+          </div>
+
+          <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100">
+            <div class="h-full bg-gradient-to-r from-indigo-400 to-blue-600 transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-indigo-200 space-y-5">
+            <div class="text-center space-y-2">
+              <span class="inline-block bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                ${q.section}
+              </span>
+              <div class="text-5xl">${q.icon}</div>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">${q.prompt}</h3>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              ${q.options.map((opt, idx) => `
+                <button onclick="checkGame5(${idx}, this)" class="game-btn w-full text-left p-4 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 border-2 border-indigo-200 font-bold text-slate-800 text-sm sm:text-base flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center shrink-0 font-extrabold">
+                    ${String.fromCharCode(65 + idx)}
+                  </span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkGame5(optIdx, btn) {
+      if (g5.locked) return;
+      const q = g5.questions[g5.idx];
+      if (q.options[optIdx].correct) {
+        g5.locked = true;
+        playSound('correct');
+        if (!g5.triedWrong) g5.firstTryCorrect++;
+        btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        showToast(q.feedback, true);
+        setTimeout(() => {
+          g5.idx++;
+          g5.triedWrong = false;
+          g5.locked = false;
+          if (g5.idx >= g5.questions.length) {
+            renderGameComplete(
+              'game5',
+              'Game 5: Winter Warmth & Care',
+              g5.firstTryCorrect,
+              g5.questions.length,
+              null,
+              'Keep warm with clothes, warm water, and a towel-wrapped hot water bottle. Use heaters & electric blankets safely, and care for the elderly and those in need!'
+            );
+          } else {
+            renderGame5();
+          }
+        }, 800);
+      } else {
+        playSound('wrong');
+        g5.triedWrong = true;
+        btn.classList.add('!bg-rose-100', '!border-rose-400', 'animate-shake');
+        showToast('Not quite safe or helpful—try another choice!', false);
+      }
+    }
+
+    /*************************************************************************
+     * INITIALIZATION
+     *************************************************************************/
+    window.onload = function () {
+      updateHeaderStars();
+      renderHome();
+    };
+  </script>
+</body>
+</html>
